@@ -1,0 +1,3134 @@
+{
+  "name": "Lead generation agent 4",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Lead Machine",
+        "formDescription": "Provide the Info Below",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Business Type",
+              "placeholder": "e.g. Plumber",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Location",
+              "placeholder": "e.g. Rome, Italy",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Lead Number",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email Style",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Friendly"
+                  },
+                  {
+                    "option": "Professional"
+                  },
+                  {
+                    "option": "Simple"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "GO 🚀"
+        }
+      },
+      "id": "49a75edf-736f-4054-aea8-8a24c159f27b",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "position": [
+        2768,
+        224
+      ],
+      "webhookId": "2ef0c938-f117-4f6c-840a-b2dc35a615b3",
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "url": "=https://api.apify.com/v2/acts/compass~crawler-google-places/run-sync-get-dataset-items?token=apify_api_SqBGP9Fv6IeRprdz9xCjTQ0eSerfI317xQ7I",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"includeWebResults\": false,\n    \"language\": \"en\",\n    \"locationQuery\": \"{{ $json.Location }}\",\n    \"maxCrawledPlacesPerSearch\": {{ $json['Lead Number'] }},\n    \"maxImages\": 0,\n    \"maximumLeadsEnrichmentRecords\": 0,\n    \"scrapeContacts\": false,\n    \"scrapeDirectories\": false,\n    \"scrapeImageAuthors\": false,\n    \"scrapePlaceDetailPage\": false,\n    \"scrapeReviewsPersonalData\": true,\n    \"scrapeTableReservationProvider\": false,\n    \"searchStringsArray\": [\n        \"{{ $json['Business Type'] }}\"\n    ],\n    \"skipClosedPlaces\": false\n}",
+        "options": {}
+      },
+      "id": "2294be1e-b7e7-437a-ba31-322bf4c7065f",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2992,
+        224
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "content": "# Business Data",
+        "height": 336,
+        "width": 752,
+        "color": 3
+      },
+      "id": "51ab8621-f27b-435e-8621-2237df7b16d8",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2672,
+        112
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "text": "=Website: {{ $json.website }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "Email Address",
+              "description": "=find out the best only one email address from the website after scraping the website. The mail address have to be in ideal format.",
+              "required": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "571cd0ce-4578-4e7a-8a92-647ef4662d3b",
+      "name": "Information Extractor",
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "position": [
+        2736,
+        576
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0906e21a-0958-433e-b400-8694915ef3c9",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.website }}",
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f1cc441c-8138-4038-a5bf-b243f830d2ea",
+      "name": "Filter",
+      "type": "n8n-nodes-base.filter",
+      "position": [
+        3216,
+        224
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1mCpzfAJaeMgar9m6xDIJQ8MZE_W5iwPjQKigYHWoVEw",
+          "mode": "list",
+          "cachedResultName": "Lede Gen",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mCpzfAJaeMgar9m6xDIJQ8MZE_W5iwPjQKigYHWoVEw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mCpzfAJaeMgar9m6xDIJQ8MZE_W5iwPjQKigYHWoVEw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email ": "={{ $json.output['Email Address'] }}",
+            "Company Name ": "={{ $('Filter').item.json.title }}",
+            "Catogary ": "={{ $('Filter').item.json.categoryName }}",
+            "Website ": "={{ $('Filter').item.json.website }}",
+            "Address ": "={{ $('Filter').item.json.address }}",
+            "Phone Number ": "={{ $('Filter').item.json.phone }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Company Name ",
+              "displayName": "Company Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Catogary ",
+              "displayName": "Catogary ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website ",
+              "displayName": "Website ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email ",
+              "displayName": "Email ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Address ",
+              "displayName": "Address ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone Number ",
+              "displayName": "Phone Number ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": " Could mail status ",
+              "displayName": " Could mail status ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status ",
+              "displayName": "status ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "e3f168e5-4330-4ee7-ba4e-52df7d58f120",
+      "name": "Append row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        3312,
+        480
+      ],
+      "typeVersion": 4.6,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HWBMMP2PfKMk9O1e",
+          "name": "Google Sheets account 679"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "0601f2d2-2522-471e-9e11-29498a47e19a",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              },
+              "leftValue": "={{ $json.output['Email Address'] }}",
+              "rightValue": "@"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0a3d98f3-2446-4491-9e86-f97759765b4a",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        3088,
+        576
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {},
+      "id": "fd369959-451a-4e86-b988-4e233a5e2904",
+      "name": "No Operation, do nothing",
+      "type": "n8n-nodes-base.noOp",
+      "position": [
+        3312,
+        672
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "# Getting the Email Address",
+        "height": 368,
+        "width": 1136,
+        "color": 4
+      },
+      "id": "b9fea00f-fdef-4e75-82b3-283ef4ecb651",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2528,
+        496
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['Email Address'] }}",
+        "subject": "={{ $('Information Extractor1').item.json.output['Mail Subject'] }}",
+        "emailType": "text",
+        "message": "={{ $('Information Extractor1').item.json.output['Mail Body'] }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "87b79200-12c4-43a9-97c8-72727e73bf11",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "maxTries": 2,
+      "position": [
+        3520,
+        960
+      ],
+      "webhookId": "9ce15ceb-1aeb-4dd7-b269-f981f431c05f",
+      "executeOnce": false,
+      "retryOnFail": false,
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "P29u1dUGTWBUg4PG",
+          "name": "Gmail account 626"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "text": "=You are a perfect cold mail generator for an Ai Automation Agency named smart automation ai .\n\nHere's the Information about the Recipient:\n\nCompany Name: {{ $('Loop Over Items').item.json['Company Name '] }}\nBusiness Type: {{ $('Loop Over Items').item.json['Catogary '] }}\n\nEmail Style / Email Tune : {{ $('Loop Over Items').item.json['Email '] }}\n\nThe Email style is given just to understand how the mail will be.\n\nInstructions:\n\n1. Always start with giving a greting to the Company like Hi Company Name,\n2. Always use We not I.\n3. Mail have to be professional, Clean and to the point\n4. At last give a Signeture Like:\n   Sumon Das\nWebsite:https://www.ai.teammember.top\nWhatsapp :https://api.whatsapp.com/send?phone=01786294878",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "Mail Subject",
+              "description": "Eye catchy mail Subject for the cold mail",
+              "required": true
+            },
+            {
+              "name": "Mail Body",
+              "description": "=body message of the mail, a perfect and clear cold mail.",
+              "required": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "db871413-4d1c-4d9f-be82-f5b938baa7b1",
+      "name": "Information Extractor1",
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "position": [
+        2944,
+        960
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "325cc956-c3b8-4222-bdd6-0712d9061f99",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        3008,
+        1184
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "Esu7j3dIT2zbX1tJ",
+          "name": "OpenAI account 32"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1mCpzfAJaeMgar9m6xDIJQ8MZE_W5iwPjQKigYHWoVEw",
+          "mode": "list",
+          "cachedResultName": "Lede Gen",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mCpzfAJaeMgar9m6xDIJQ8MZE_W5iwPjQKigYHWoVEw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mCpzfAJaeMgar9m6xDIJQ8MZE_W5iwPjQKigYHWoVEw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email ": "={{ $('Edit Fields1').item.json['Email Address'] }}",
+            " Could mail status ": "Done",
+            "status ": "={{ $('Edit Fields1').item.json['Send Time'] }}"
+          },
+          "matchingColumns": [
+            "Email "
+          ],
+          "schema": [
+            {
+              "id": "Company Name ",
+              "displayName": "Company Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Catogary ",
+              "displayName": "Catogary ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Website ",
+              "displayName": "Website ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email ",
+              "displayName": "Email ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Address ",
+              "displayName": "Address ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone Number ",
+              "displayName": "Phone Number ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": " Could mail status ",
+              "displayName": " Could mail status ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status ",
+              "displayName": "status ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "8b727879-86bf-411e-a0b0-7cf4e55be0e5",
+      "name": "Append or update row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        3744,
+        1088
+      ],
+      "typeVersion": 4.6,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HWBMMP2PfKMk9O1e",
+          "name": "Google Sheets account 679"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# Email Send",
+        "height": 448,
+        "width": 2096,
+        "color": 5
+      },
+      "id": "3dbfe1e8-1033-4d6c-b8c7-144341fe579e",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2080,
+        912
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8ab73a5e-6659-4615-9f03-a1b3dacaa42e",
+              "name": "Send Time",
+              "type": "string",
+              "value": "={{$now.toFormat(\"MM-dd-yyyy (h:mm a)\")}}"
+            },
+            {
+              "id": "a102af99-f990-4f54-aa19-96a4c8002a9b",
+              "name": "Email Address",
+              "type": "string",
+              "value": "={{ $('Wait').item.json['Email '] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "57178d65-593e-44c9-91f5-b2b917b0a3cc",
+      "name": "Edit Fields1",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        3296,
+        960
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "3e2a864f-9077-43a4-8b35-32a64201c03a",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        2496,
+        1088
+      ],
+      "notesInFlow": false,
+      "typeVersion": 3,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "f13527f0-7873-4dd7-8c1a-c56d227fa171",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        2720,
+        960
+      ],
+      "webhookId": "a8a457d5-f88d-451c-ac51-1af17c8435b0",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2864,
+        768
+      ],
+      "id": "0ef19dbc-115b-4223-a432-e000849a2e0b",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "Esu7j3dIT2zbX1tJ",
+          "name": "OpenAI account 32"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "On form submission": [
+      {
+        "json": {
+          "Business Type": "plumbar",
+          "Location": "Florida",
+          "Lead Number": 10,
+          "Email Style": "Professional",
+          "submittedAt": "2026-05-15T23:35:59.708+02:00",
+          "formMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "HTTP Request": [
+      {
+        "json": {
+          "title": "Plumb Honest Inc",
+          "subTitle": null,
+          "description": null,
+          "price": null,
+          "categoryName": "Plumber",
+          "address": "101 Ehrmann St, Pensacola, FL 32507",
+          "neighborhood": "Westerly Heights",
+          "street": "101 Ehrmann St",
+          "city": "Pensacola",
+          "postalCode": "32507",
+          "state": "Florida",
+          "countryCode": "US",
+          "website": "http://www.plumbhonestinc.com/",
+          "phone": "(850) 758-6237",
+          "phoneUnformatted": "+18507586237",
+          "claimThisBusiness": false,
+          "location": {
+            "lat": 30.4085785,
+            "lng": -87.2688169
+          },
+          "locatedIn": null,
+          "floor": null,
+          "plusCode": "CP5J+CF Pensacola, Florida",
+          "menu": null,
+          "servicesLink": null,
+          "totalScore": 4.7,
+          "permanentlyClosed": false,
+          "temporarilyClosed": false,
+          "placeId": "ChIJQ2RRgvLBkIgRAhQKslgTxzg",
+          "categories": [
+            "Plumber",
+            "Drainage service",
+            "Gas installation service"
+          ],
+          "fid": "0x8890c1f282516443:0x38c71358b20a1402",
+          "cid": "4091260058154439682",
+          "reviewsCount": 24,
+          "reviewsDistribution": {
+            "oneStar": 2,
+            "twoStar": 0,
+            "threeStar": 0,
+            "fourStar": 0,
+            "fiveStar": 22
+          },
+          "imagesCount": 6,
+          "imageCategories": [
+            "All",
+            "Inside",
+            "Bathroom",
+            "Pipe",
+            "By owner",
+            "Street View & 360°"
+          ],
+          "scrapedAt": "2026-05-15T21:36:28.768Z",
+          "reserveTableUrl": null,
+          "googleFoodUrl": null,
+          "hotelStars": null,
+          "hotelDescription": null,
+          "checkInDate": null,
+          "checkOutDate": null,
+          "hotelAds": [],
+          "popularTimesLiveText": null,
+          "popularTimesLivePercent": null,
+          "popularTimesHistogram": {},
+          "openingHours": [
+            {
+              "day": "Monday",
+              "hours": "8 AM to 5 PM"
+            },
+            {
+              "day": "Tuesday",
+              "hours": "8 AM to 5 PM"
+            },
+            {
+              "day": "Wednesday",
+              "hours": "8 AM to 5 PM"
+            },
+            {
+              "day": "Thursday",
+              "hours": "8 AM to 5 PM"
+            },
+            {
+              "day": "Friday",
+              "hours": "8 AM to 5 PM"
+            },
+            {
+              "day": "Saturday",
+              "hours": "Closed"
+            },
+            {
+              "day": "Sunday",
+              "hours": "Closed"
+            }
+          ],
+          "peopleAlsoSearch": [
+            {
+              "category": "People also search for",
+              "title": "Pensacola Plumbers",
+              "reviewsCount": 20,
+              "totalScore": 4.4
+            },
+            {
+              "category": "People also search for",
+              "title": "Mc Cluskey Plumbing Co",
+              "reviewsCount": 5,
+              "totalScore": 5
+            },
+            {
+              "category": "People also search for",
+              "title": "Shoreline Plumbing Solutions",
+              "reviewsCount": 68,
+              "totalScore": 5
+            },
+            {
+              "category": "People also search for",
+              "title": "Anytime Plumber",
+              "reviewsCount": 937,
+              "totalScore": 4.8
+            }
+          ],
+          "placesTags": [],
+          "reviewsTags": [
+            {
+              "title": "energy efficiency",
+              "count": 2
+            },
+            {
+              "title": "scheduling",
+              "count": 4
+            },
+            {
+              "title": "drain",
+              "count": 2
+            },
+            {
+              "title": "honesty",
+              "count": 5
+            },
+            {
+              "title": "water heater repair",
+              "count": 3
+            },
+            {
+              "title": "responsiveness",
+              "count": 2
+            },
+            {
+              "title": "punctuality",
+              "count": 4
+            },
+            {
+              "title": "reliability",
+              "count": 2
+            },
+            {
+              "title": "home",
+              "count": 3
+            },
+            {
+              "title": "call",
+              "count": 6
+            }
+          ],
+          "additionalInfo": {
+            "From the business": [
+              {
+                "Identifies as veteran-owned": true
+              }
+            ],
+            "Service options": [
+              {
+                "Online estimates": true
+              }
+            ],
+            "Offerings": [
+              {
+                "Repair services": true
+              }
+            ],
+            "Crowd": [
+              {
+                "LGBTQ+ friendly": true
+              }
+            ],
+            "Payments": [
+              {
+                "Credit cards": true
+              },
+              {
+                "NFC mobile payments": true
+              }
+            ]
+          },
+          "gasPrices": [],
+          "url": "https://www.google.com/maps/search/?api=1&query=Plumb%20Honest%20Inc&query_place_id=ChIJQ2RRgvLBkIgRAhQKslgTxzg",
+          "searchPageUrl": "https://www.google.com/maps/search/plumbar/@30.055705020626895,-87.42880672776323,10z?hl=en",
+          "searchString": "plumbar",
+          "language": "en",
+          "rank": 1,
+          "isAdvertisement": false,
+          "imageUrl": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAF4bt4Q6NQ-4QTipT8-qKb62aJrXmBV0I5QGrHzhQC093jevYaqX9gb4GBcUBgj4bO2QW2aOMd1lJhtJo9ROD-QFaozrC59IuzgQePuLwAqEo--86WmS55TFvlgg3K7W9m0GARJ=w408-h544-k-no",
+          "kgmid": "/g/11f9xblt4l"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "title": "Plumb Straight Plumbing",
+          "subTitle": null,
+          "description": null,
+          "price": null,
+          "categoryName": "Plumber",
+          "address": "St. Augustine, FL 32086",
+          "neighborhood": null,
+          "street": null,
+          "city": "St. Augustine",
+          "postalCode": "32086",
+          "state": "Florida",
+          "countryCode": "US",
+          "phone": "(904) 794-7475",
+          "phoneUnformatted": "+19047947475",
+          "claimThisBusiness": true,
+          "location": {
+            "lat": 29.7580463,
+            "lng": -81.3179686
+          },
+          "locatedIn": null,
+          "floor": null,
+          "plusCode": null,
+          "menu": null,
+          "servicesLink": null,
+          "totalScore": 5,
+          "permanentlyClosed": false,
+          "temporarilyClosed": false,
+          "placeId": "ChIJAQAAAECb5ogROBdLoPSAABk",
+          "categories": [
+            "Plumber"
+          ],
+          "fid": "0x88e69b4000000001:0x190080f4a04b1738",
+          "cid": "1801581639097849656",
+          "reviewsCount": 1,
+          "imagesCount": 0,
+          "imageCategories": [],
+          "scrapedAt": "2026-05-15T21:36:32.719Z",
+          "reserveTableUrl": null,
+          "googleFoodUrl": null,
+          "hotelStars": null,
+          "hotelDescription": null,
+          "checkInDate": null,
+          "checkOutDate": null,
+          "hotelAds": [],
+          "popularTimesLiveText": null,
+          "popularTimesLivePercent": null,
+          "popularTimesHistogram": {},
+          "openingHours": [],
+          "peopleAlsoSearch": [],
+          "placesTags": [],
+          "reviewsTags": [],
+          "additionalInfo": {
+            "Offerings": [
+              {
+                "Repair services": true
+              }
+            ]
+          },
+          "gasPrices": [],
+          "url": "https://www.google.com/maps/search/?api=1&query=Plumb%20Straight%20Plumbing&query_place_id=ChIJAQAAAECb5ogROBdLoPSAABk",
+          "searchPageUrl": "https://www.google.com/maps/search/plumbar/@30.055705020626895,-81.21684176588343,10z?hl=en",
+          "searchString": "plumbar",
+          "language": "en",
+          "rank": 1,
+          "isAdvertisement": false,
+          "imageUrl": null,
+          "kgmid": "/g/12629gmff"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "title": "Plumb Pro",
+          "subTitle": null,
+          "description": null,
+          "price": null,
+          "categoryName": "Plumber",
+          "address": "4237 Holden Rd, Lakeland, FL 33811",
+          "neighborhood": null,
+          "street": "4237 Holden Rd",
+          "city": "Lakeland",
+          "postalCode": "33811",
+          "state": "Florida",
+          "countryCode": "US",
+          "website": "https://www.plumbpro-llc.com/",
+          "phone": "(813) 442-5599",
+          "phoneUnformatted": "+18134425599",
+          "claimThisBusiness": false,
+          "location": {
+            "lat": 27.9880144,
+            "lng": -82.0014279
+          },
+          "locatedIn": null,
+          "floor": null,
+          "plusCode": null,
+          "menu": null,
+          "servicesLink": null,
+          "totalScore": 4.8,
+          "permanentlyClosed": false,
+          "temporarilyClosed": false,
+          "placeId": "ChIJ_00pFzI53YgRR25EcxbKlKs",
+          "categories": [
+            "Plumber"
+          ],
+          "fid": "0x88dd393217294dff:0xab94ca1673446e47",
+          "cid": "12363729074810809927",
+          "reviewsCount": 100,
+          "imagesCount": 40,
+          "imageCategories": [],
+          "scrapedAt": "2026-05-15T21:36:35.618Z",
+          "reserveTableUrl": null,
+          "googleFoodUrl": null,
+          "hotelStars": null,
+          "hotelDescription": null,
+          "checkInDate": null,
+          "checkOutDate": null,
+          "hotelAds": [],
+          "popularTimesLiveText": null,
+          "popularTimesLivePercent": null,
+          "popularTimesHistogram": {},
+          "openingHours": [
+            {
+              "day": "Monday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Tuesday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Wednesday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Thursday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Friday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Saturday",
+              "hours": "Closed"
+            },
+            {
+              "day": "Sunday",
+              "hours": "Closed"
+            }
+          ],
+          "peopleAlsoSearch": [],
+          "placesTags": [],
+          "reviewsTags": [],
+          "additionalInfo": {
+            "Offerings": [
+              {
+                "Repair services": true
+              }
+            ],
+            "Payments": [
+              {
+                "Credit cards": true
+              }
+            ]
+          },
+          "gasPrices": [],
+          "url": "https://www.google.com/maps/search/?api=1&query=Plumb%20Pro&query_place_id=ChIJ_00pFzI53YgRR25EcxbKlKs",
+          "searchPageUrl": "https://www.google.com/maps/search/plumbar/@28.170187284125383,-82.25216925953006,10z?hl=en",
+          "searchString": "plumbar",
+          "language": "en",
+          "rank": 1,
+          "isAdvertisement": false,
+          "imageUrl": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAFBNyEGhiPEscsVcaSuPNsaLbC-oL7UJFsaoDkjR0HfWtMuBu9rA0e6fkN7Yx-17aIr9x55lr0Q9sGB4cjtnFVFvRyMWR0rbW5rmpLOYdcbxPwrn4Ri7Vzj245AD-c9gaEbOoCfS4YdeaeK=w408-h306-k-no",
+          "kgmid": "/g/11ydwy32m4"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "title": "The Plumbusters",
+          "subTitle": null,
+          "description": null,
+          "price": null,
+          "categoryName": "Plumber",
+          "address": "7343 Pop Dr, Wesley Chapel, FL 33545",
+          "neighborhood": "Wesley Chapel South",
+          "street": "7343 Pop Dr",
+          "city": "Wesley Chapel",
+          "postalCode": "33545",
+          "state": "Florida",
+          "countryCode": "US",
+          "website": "https://www.theplumbusters.com/",
+          "phone": "(813) 360-8439",
+          "phoneUnformatted": "+18133608439",
+          "claimThisBusiness": false,
+          "location": {
+            "lat": 28.2645047,
+            "lng": -82.3116701
+          },
+          "locatedIn": null,
+          "floor": null,
+          "plusCode": null,
+          "menu": null,
+          "servicesLink": null,
+          "totalScore": 5,
+          "permanentlyClosed": false,
+          "temporarilyClosed": false,
+          "placeId": "ChIJV82_fwrxom0RsDobXZTAYkg",
+          "categories": [
+            "Plumber"
+          ],
+          "fid": "0x6da2f10a7fbfcd57:0x4862c0945d1b3ab0",
+          "cid": "5215943061898214064",
+          "reviewsCount": 66,
+          "imagesCount": 36,
+          "imageCategories": [],
+          "scrapedAt": "2026-05-15T21:36:35.618Z",
+          "reserveTableUrl": null,
+          "googleFoodUrl": null,
+          "hotelStars": null,
+          "hotelDescription": null,
+          "checkInDate": null,
+          "checkOutDate": null,
+          "hotelAds": [],
+          "popularTimesLiveText": null,
+          "popularTimesLivePercent": null,
+          "popularTimesHistogram": {},
+          "openingHours": [
+            {
+              "day": "Monday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Tuesday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Wednesday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Thursday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Friday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Saturday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Sunday",
+              "hours": "Open 24 hours"
+            }
+          ],
+          "peopleAlsoSearch": [],
+          "placesTags": [],
+          "reviewsTags": [],
+          "additionalInfo": {
+            "Offerings": [
+              {
+                "Repair services": true
+              }
+            ],
+            "Payments": [
+              {
+                "Credit cards": true
+              }
+            ]
+          },
+          "gasPrices": [],
+          "url": "https://www.google.com/maps/search/?api=1&query=The%20Plumbusters&query_place_id=ChIJV82_fwrxom0RsDobXZTAYkg",
+          "searchPageUrl": "https://www.google.com/maps/search/plumbar/@28.170187284125383,-82.25216925953006,10z?hl=en",
+          "searchString": "plumbar",
+          "language": "en",
+          "rank": 2,
+          "isAdvertisement": false,
+          "imageUrl": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAGYXAH-3LIkU5yE9L4FegsFp8ODM_RH-ENbypxo0HuMEg2j5PrjnC2MbnfAyDB_ettHSk4_NZqUD_nle90czrdmIGPW0YaP3-i621yTDHLRojXaXoXL1sa0d1Xel4dkvF_RInZxSw=w408-h544-k-no",
+          "kgmid": "/g/11vl7nyvhw"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "title": "Plumb Perfect Plumbing, Inc.",
+          "subTitle": null,
+          "description": null,
+          "price": null,
+          "categoryName": "Contractor",
+          "address": "8300 Ulmerton Rd # 116, Largo, FL 33771",
+          "neighborhood": null,
+          "street": "8300 Ulmerton Rd # 116",
+          "city": "Largo",
+          "postalCode": "33771",
+          "state": "Florida",
+          "countryCode": "US",
+          "phone": "",
+          "phoneUnformatted": "",
+          "claimThisBusiness": true,
+          "location": {
+            "lat": 27.8939502,
+            "lng": -82.7542682
+          },
+          "locatedIn": null,
+          "floor": null,
+          "plusCode": null,
+          "menu": null,
+          "servicesLink": null,
+          "totalScore": 3,
+          "permanentlyClosed": false,
+          "temporarilyClosed": false,
+          "placeId": "ChIJq5aREjLlwogRb8Jg-Ke9b0Q",
+          "categories": [
+            "Contractor"
+          ],
+          "fid": "0x88c2e532129196ab:0x446fbda7f860c26f",
+          "cid": "4931368646118261359",
+          "reviewsCount": 2,
+          "reviewsDistribution": {
+            "oneStar": 1,
+            "twoStar": 0,
+            "threeStar": 0,
+            "fourStar": 0,
+            "fiveStar": 1
+          },
+          "imagesCount": 2,
+          "imageCategories": [],
+          "scrapedAt": "2026-05-15T21:36:36.383Z",
+          "reserveTableUrl": null,
+          "googleFoodUrl": null,
+          "hotelStars": null,
+          "hotelDescription": null,
+          "checkInDate": null,
+          "checkOutDate": null,
+          "hotelAds": [],
+          "popularTimesLiveText": null,
+          "popularTimesLivePercent": null,
+          "popularTimesHistogram": {},
+          "openingHours": [
+            {
+              "day": "Monday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Tuesday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Wednesday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Thursday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Friday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Saturday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Sunday",
+              "hours": "Open 24 hours"
+            }
+          ],
+          "peopleAlsoSearch": [],
+          "placesTags": [],
+          "reviewsTags": [],
+          "additionalInfo": {
+            "Parking": [
+              {
+                "On-site parking": true
+              }
+            ]
+          },
+          "gasPrices": [],
+          "url": "https://www.google.com/maps/search/?api=1&query=Plumb%20Perfect%20Plumbing%2C%20Inc.&query_place_id=ChIJq5aREjLlwogRb8Jg-Ke9b0Q",
+          "searchPageUrl": "https://www.google.com/maps/search/plumbar/@28.170187284125383,-82.25216925953006,10z?hl=en",
+          "searchString": "plumbar",
+          "language": "en",
+          "rank": 22,
+          "isAdvertisement": false,
+          "imageUrl": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=fa6sYMdeVDRt2z-qCakYag&cb_client=search.gws-prod.gps&w=408&h=240&yaw=267.2037&pitch=0&thumbfov=100",
+          "kgmid": "/g/11h3mw2rms"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "title": "Plumb Better",
+          "subTitle": null,
+          "description": null,
+          "price": null,
+          "categoryName": "Plumber",
+          "address": "314 W 8th St, Panama City, FL 32401",
+          "neighborhood": "Gulf Coast Development",
+          "street": "314 W 8th St",
+          "city": "Panama City",
+          "postalCode": "32401",
+          "state": "Florida",
+          "countryCode": "US",
+          "website": "http://www.plumbbetter.com/",
+          "phone": "(850) 914-3036",
+          "phoneUnformatted": "+18509143036",
+          "claimThisBusiness": false,
+          "location": {
+            "lat": 30.1626762,
+            "lng": -85.6646773
+          },
+          "locatedIn": null,
+          "floor": null,
+          "plusCode": "587P+34 Panama City, Florida",
+          "menu": null,
+          "servicesLink": null,
+          "totalScore": 4,
+          "permanentlyClosed": false,
+          "temporarilyClosed": false,
+          "placeId": "ChIJz6bFAkKBk4gRRmHd_hXfOfE",
+          "categories": [
+            "Plumber"
+          ],
+          "fid": "0x8893814202c5a6cf:0xf139df15fedd6146",
+          "cid": "17382169522376368454",
+          "reviewsCount": 66,
+          "reviewsDistribution": {
+            "oneStar": 12,
+            "twoStar": 5,
+            "threeStar": 0,
+            "fourStar": 2,
+            "fiveStar": 47
+          },
+          "imagesCount": 1,
+          "imageCategories": [
+            "All",
+            "Street View & 360°"
+          ],
+          "scrapedAt": "2026-05-15T21:36:39.907Z",
+          "reserveTableUrl": null,
+          "googleFoodUrl": null,
+          "hotelStars": null,
+          "hotelDescription": null,
+          "checkInDate": null,
+          "checkOutDate": null,
+          "hotelAds": [],
+          "popularTimesLiveText": null,
+          "popularTimesLivePercent": null,
+          "popularTimesHistogram": {},
+          "openingHours": [
+            {
+              "day": "Monday",
+              "hours": "7 AM to 5 PM"
+            },
+            {
+              "day": "Tuesday",
+              "hours": "7 AM to 5 PM"
+            },
+            {
+              "day": "Wednesday",
+              "hours": "7 AM to 5 PM"
+            },
+            {
+              "day": "Thursday",
+              "hours": "7 AM to 5 PM"
+            },
+            {
+              "day": "Friday",
+              "hours": "7 AM to 5 PM"
+            },
+            {
+              "day": "Saturday",
+              "hours": "7 AM to 5 PM"
+            },
+            {
+              "day": "Sunday",
+              "hours": "Closed"
+            }
+          ],
+          "peopleAlsoSearch": [
+            {
+              "category": "People also search for",
+              "title": "Muth & Sons Plumbing Inc",
+              "reviewsCount": 34,
+              "totalScore": 4.3
+            },
+            {
+              "category": "People also search for",
+              "title": "Plumbing Services",
+              "reviewsCount": 35,
+              "totalScore": 4.3
+            },
+            {
+              "category": "People also search for",
+              "title": "Corbitt Moseley's Plumbing & Drain",
+              "reviewsCount": 71,
+              "totalScore": 4.1
+            },
+            {
+              "category": "People also search for",
+              "title": "Royal Flush Plumbing Services",
+              "reviewsCount": 8,
+              "totalScore": 4.5
+            },
+            {
+              "category": "People also search for",
+              "title": "Mr. Rooter Plumbing of Panama City",
+              "reviewsCount": 603,
+              "totalScore": 4.8
+            }
+          ],
+          "placesTags": [],
+          "reviewsTags": [
+            {
+              "title": "cost",
+              "count": 12
+            },
+            {
+              "title": "reasonable bill",
+              "count": 2
+            },
+            {
+              "title": "professional work",
+              "count": 5
+            },
+            {
+              "title": "politeness",
+              "count": 2
+            },
+            {
+              "title": "reliable",
+              "count": 2
+            },
+            {
+              "title": "water heater repair",
+              "count": 5
+            },
+            {
+              "title": "punctuality",
+              "count": 3
+            },
+            {
+              "title": "honesty",
+              "count": 3
+            },
+            {
+              "title": "technician",
+              "count": 5
+            },
+            {
+              "title": "problem solving",
+              "count": 2
+            }
+          ],
+          "additionalInfo": {
+            "From the business": [
+              {
+                "Identifies as veteran-owned": true
+              }
+            ],
+            "Service options": [
+              {
+                "Onsite services": true
+              },
+              {
+                "Online estimates": false
+              }
+            ],
+            "Offerings": [
+              {
+                "Repair services": true
+              }
+            ],
+            "Payments": [
+              {
+                "Credit cards": true
+              },
+              {
+                "Credit cards": true
+              }
+            ]
+          },
+          "gasPrices": [],
+          "url": "https://www.google.com/maps/search/?api=1&query=Plumb%20Better&query_place_id=ChIJz6bFAkKBk4gRRmHd_hXfOfE",
+          "searchPageUrl": "https://www.google.com/maps/search/plumbar/@30.055705020626895,-85.35815174046996,10z?hl=en",
+          "searchString": "plumbar",
+          "language": "en",
+          "rank": 1,
+          "isAdvertisement": false,
+          "imageUrl": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=VCnVLiDg2UrJoWV9Iia27Q&cb_client=search.gws-prod.gps&w=408&h=240&yaw=353.1322&pitch=0&thumbfov=100",
+          "kgmid": "/g/1tkb5ws9"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "title": "Plumb Pro, LLC",
+          "subTitle": null,
+          "description": null,
+          "price": null,
+          "categoryName": "Plumber",
+          "address": "4295 Church St #1029, Sanford, FL 32771",
+          "neighborhood": null,
+          "street": "4295 Church St #1029",
+          "city": "Sanford",
+          "postalCode": "32771",
+          "state": "Florida",
+          "countryCode": "US",
+          "website": "https://www.plumbpro-llc.com/",
+          "phone": "(813) 442-5599",
+          "phoneUnformatted": "+18134425599",
+          "claimThisBusiness": false,
+          "location": {
+            "lat": 28.8221338,
+            "lng": -81.3266762
+          },
+          "locatedIn": null,
+          "floor": null,
+          "plusCode": null,
+          "menu": null,
+          "servicesLink": null,
+          "totalScore": 4,
+          "permanentlyClosed": false,
+          "temporarilyClosed": false,
+          "placeId": "ChIJD3lnDuzjPaARLaNjUyTcUHE",
+          "categories": [
+            "Plumber"
+          ],
+          "fid": "0xa03de3ec0e67790f:0x7150dc245363a32d",
+          "cid": "8165268172998681389",
+          "reviewsCount": 4,
+          "imagesCount": 45,
+          "imageCategories": [],
+          "scrapedAt": "2026-05-15T21:36:43.161Z",
+          "reserveTableUrl": null,
+          "googleFoodUrl": null,
+          "hotelStars": null,
+          "hotelDescription": null,
+          "checkInDate": null,
+          "checkOutDate": null,
+          "hotelAds": [],
+          "popularTimesLiveText": null,
+          "popularTimesLivePercent": null,
+          "popularTimesHistogram": {},
+          "openingHours": [
+            {
+              "day": "Monday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Tuesday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Wednesday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Thursday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Friday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Saturday",
+              "hours": "Closed"
+            },
+            {
+              "day": "Sunday",
+              "hours": "Closed"
+            }
+          ],
+          "peopleAlsoSearch": [],
+          "placesTags": [],
+          "reviewsTags": [],
+          "additionalInfo": {
+            "Service options": [
+              {
+                "Onsite services": true
+              },
+              {
+                "Online estimates": false
+              },
+              {
+                "English": true
+              }
+            ],
+            "Offerings": [
+              {
+                "Repair services": true
+              }
+            ],
+            "Payments": [
+              {
+                "Credit cards": true
+              }
+            ]
+          },
+          "gasPrices": [],
+          "url": "https://www.google.com/maps/search/?api=1&query=Plumb%20Pro%2C%20LLC&query_place_id=ChIJD3lnDuzjPaARLaNjUyTcUHE",
+          "searchPageUrl": "https://www.google.com/maps/search/plumbar/@29.11294615237614,-81.21684176588343,10z?hl=en",
+          "searchString": "plumbar",
+          "language": "en",
+          "rank": 1,
+          "isAdvertisement": false,
+          "imageUrl": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAHqLQ9eRkVKOIHc_UwFBNdJLR_0EcV8i0RqzNx5SHUzEhZ-H1DcQlNOGVi1-7o3qKD8yCpqGwsUW77S-yP9VeUJFl5CDW8IOQ7IRgKQekyspTxhV80R9OIHbx9euleTnnefrLgRsNx_AoiF=w408-h544-k-no",
+          "kgmid": "/g/11x8gnw3qh"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "title": "Super Rooter and Backflow Services",
+          "subTitle": null,
+          "description": null,
+          "price": null,
+          "categoryName": "Plumber",
+          "address": "720 Phyllis Ave, New Smyrna Beach, FL 32168",
+          "neighborhood": null,
+          "street": "720 Phyllis Ave",
+          "city": "New Smyrna Beach",
+          "postalCode": "32168",
+          "state": "Florida",
+          "countryCode": "US",
+          "phone": "(386) 747-4631",
+          "phoneUnformatted": "+13867474631",
+          "claimThisBusiness": false,
+          "location": {
+            "lat": 29.0349999,
+            "lng": -80.9378951
+          },
+          "locatedIn": null,
+          "floor": null,
+          "plusCode": null,
+          "menu": null,
+          "servicesLink": null,
+          "totalScore": 4.8,
+          "permanentlyClosed": false,
+          "temporarilyClosed": false,
+          "placeId": "ChIJ8Z2jm1Md54gRT_DS-xMIrb0",
+          "categories": [
+            "Plumber"
+          ],
+          "fid": "0x88e71d539ba39df1:0xbdad0813fbd2f04f",
+          "cid": "13667589326061629519",
+          "reviewsCount": 37,
+          "imagesCount": 12,
+          "imageCategories": [],
+          "scrapedAt": "2026-05-15T21:36:43.161Z",
+          "reserveTableUrl": null,
+          "googleFoodUrl": null,
+          "hotelStars": null,
+          "hotelDescription": null,
+          "checkInDate": null,
+          "checkOutDate": null,
+          "hotelAds": [],
+          "popularTimesLiveText": null,
+          "popularTimesLivePercent": null,
+          "popularTimesHistogram": {},
+          "openingHours": [
+            {
+              "day": "Monday",
+              "hours": "9 AM to 5 PM"
+            },
+            {
+              "day": "Tuesday",
+              "hours": "9 AM to 5 PM"
+            },
+            {
+              "day": "Wednesday",
+              "hours": "9 AM to 5 PM"
+            },
+            {
+              "day": "Thursday",
+              "hours": "9 AM to 5 PM"
+            },
+            {
+              "day": "Friday",
+              "hours": "9 AM to 5 PM"
+            },
+            {
+              "day": "Saturday",
+              "hours": "Closed"
+            },
+            {
+              "day": "Sunday",
+              "hours": "Closed"
+            }
+          ],
+          "peopleAlsoSearch": [],
+          "placesTags": [],
+          "reviewsTags": [],
+          "additionalInfo": {
+            "Service options": [
+              {
+                "Online estimates": false
+              }
+            ],
+            "Offerings": [
+              {
+                "Repair services": true
+              }
+            ],
+            "Payments": [
+              {
+                "Credit cards": true
+              }
+            ]
+          },
+          "gasPrices": [],
+          "url": "https://www.google.com/maps/search/?api=1&query=Super%20Rooter%20and%20Backflow%20Services&query_place_id=ChIJ8Z2jm1Md54gRT_DS-xMIrb0",
+          "searchPageUrl": "https://www.google.com/maps/search/plumbar/@29.11294615237614,-81.21684176588343,10z?hl=en",
+          "searchString": "plumbar",
+          "language": "en",
+          "rank": 2,
+          "isAdvertisement": false,
+          "imageUrl": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAENq8ja9excgMmHEfCrnIxLh4W-upyIqF5BewPua8ogr1sOYF9nwdc-JErClv_FjKf_XUzKAED4h6fTqdJpC74GL_qNJFVqTR3fbhwjJsEYEQ-TOHuBno6Iymd-dH0QAeC5N0M=w408-h544-k-no",
+          "kgmid": "/g/11h2d83v_j"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "title": "Affordable Plumb-Rite",
+          "subTitle": null,
+          "description": null,
+          "price": null,
+          "categoryName": "Plumber",
+          "address": "801 S Montgomery Ave, DeLand, FL 32720",
+          "neighborhood": "Elliotts",
+          "street": "801 S Montgomery Ave",
+          "city": "DeLand",
+          "postalCode": "32720",
+          "state": "Florida",
+          "countryCode": "US",
+          "phone": "(386) 736-4204",
+          "phoneUnformatted": "+13867364204",
+          "claimThisBusiness": true,
+          "location": {
+            "lat": 29.015085,
+            "lng": -81.320444
+          },
+          "locatedIn": null,
+          "floor": null,
+          "plusCode": null,
+          "menu": null,
+          "servicesLink": null,
+          "totalScore": 3.7,
+          "permanentlyClosed": false,
+          "temporarilyClosed": false,
+          "placeId": "ChIJ27i51T0b54gR5Pq-gc7_yk4",
+          "categories": [
+            "Plumber"
+          ],
+          "fid": "0x88e71b3dd5b9b8db:0x4ecaffce81befae4",
+          "cid": "5677631542659054308",
+          "reviewsCount": 3,
+          "imagesCount": 3,
+          "imageCategories": [],
+          "scrapedAt": "2026-05-15T21:36:43.161Z",
+          "reserveTableUrl": null,
+          "googleFoodUrl": null,
+          "hotelStars": null,
+          "hotelDescription": null,
+          "checkInDate": null,
+          "checkOutDate": null,
+          "hotelAds": [],
+          "popularTimesLiveText": null,
+          "popularTimesLivePercent": null,
+          "popularTimesHistogram": {},
+          "openingHours": [
+            {
+              "day": "Monday",
+              "hours": "9 AM to 5 PM"
+            },
+            {
+              "day": "Tuesday",
+              "hours": "9 AM to 5 PM"
+            },
+            {
+              "day": "Wednesday",
+              "hours": "9 AM to 5 PM"
+            },
+            {
+              "day": "Thursday",
+              "hours": "9 AM to 5 PM"
+            },
+            {
+              "day": "Friday",
+              "hours": "9 AM to 5 PM"
+            },
+            {
+              "day": "Saturday",
+              "hours": "Closed"
+            },
+            {
+              "day": "Sunday",
+              "hours": "Closed"
+            }
+          ],
+          "peopleAlsoSearch": [],
+          "placesTags": [],
+          "reviewsTags": [],
+          "additionalInfo": {
+            "Offerings": [
+              {
+                "Repair services": true
+              }
+            ]
+          },
+          "gasPrices": [],
+          "url": "https://www.google.com/maps/search/?api=1&query=Affordable%20Plumb-Rite&query_place_id=ChIJ27i51T0b54gR5Pq-gc7_yk4",
+          "searchPageUrl": "https://www.google.com/maps/search/plumbar/@29.11294615237614,-81.21684176588343,10z?hl=en",
+          "searchString": "plumbar",
+          "language": "en",
+          "rank": 3,
+          "isAdvertisement": false,
+          "imageUrl": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=w8oSKqDyMAyhyZ1fRD3mYA&cb_client=search.gws-prod.gps&w=408&h=240&yaw=179.41316&pitch=0&thumbfov=100",
+          "kgmid": "/g/1hbpwsdq4"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "title": "Plumbing Masters USA",
+          "subTitle": null,
+          "description": null,
+          "price": null,
+          "categoryName": "Plumber",
+          "address": "1723 NW 78th Way, Pembroke Pines, FL 33024",
+          "neighborhood": null,
+          "street": "1723 NW 78th Way",
+          "city": "Pembroke Pines",
+          "postalCode": "33024",
+          "state": "Florida",
+          "countryCode": "US",
+          "website": "https://plumbingmastersusa.com/",
+          "phone": "(786) 780-4010",
+          "phoneUnformatted": "+17867804010",
+          "claimThisBusiness": false,
+          "location": {
+            "lat": 26.0262372,
+            "lng": -80.2451905
+          },
+          "locatedIn": null,
+          "floor": null,
+          "plusCode": null,
+          "menu": null,
+          "servicesLink": null,
+          "totalScore": 4.7,
+          "permanentlyClosed": false,
+          "temporarilyClosed": false,
+          "placeId": "ChIJV7OCsnI-VY8RN-Nd0XU_q4U",
+          "categories": [
+            "Plumber"
+          ],
+          "fid": "0x8f553e72b282b357:0x85ab3f75d15de337",
+          "cid": "9631862003318252343",
+          "reviewsCount": 17,
+          "imagesCount": 12,
+          "imageCategories": [],
+          "scrapedAt": "2026-05-15T21:36:43.702Z",
+          "reserveTableUrl": null,
+          "googleFoodUrl": null,
+          "hotelStars": null,
+          "hotelDescription": null,
+          "checkInDate": null,
+          "checkOutDate": null,
+          "hotelAds": [],
+          "popularTimesLiveText": null,
+          "popularTimesLivePercent": null,
+          "popularTimesHistogram": {},
+          "openingHours": [
+            {
+              "day": "Monday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Tuesday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Wednesday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Thursday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Friday",
+              "hours": "6 AM to 4 PM"
+            },
+            {
+              "day": "Saturday",
+              "hours": "Closed"
+            },
+            {
+              "day": "Sunday",
+              "hours": "Open 24 hours"
+            }
+          ],
+          "peopleAlsoSearch": [],
+          "placesTags": [],
+          "reviewsTags": [],
+          "additionalInfo": {
+            "Service options": [
+              {
+                "Online estimates": true
+              },
+              {
+                "American Sign Language": true
+              }
+            ],
+            "Offerings": [
+              {
+                "Repair services": true
+              }
+            ],
+            "Payments": [
+              {
+                "Credit cards": true
+              },
+              {
+                "NFC mobile payments": true
+              },
+              {
+                "Credit cards": true
+              }
+            ]
+          },
+          "gasPrices": [],
+          "url": "https://www.google.com/maps/search/?api=1&query=Plumbing%20Masters%20USA&query_place_id=ChIJV7OCsnI-VY8RN-Nd0XU_q4U",
+          "searchPageUrl": "https://www.google.com/maps/search/plumbar/@26.28466954762387,-80.1815142722368,10z?hl=en",
+          "searchString": "plumbar",
+          "language": "en",
+          "rank": 1,
+          "isAdvertisement": false,
+          "imageUrl": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAHWFn5JdIJuXqB8KncA_77nHoCY85qiBS5JjA0IDbCmEqYJ8VLiALQuWfh7PmtOazfO8iKDAJBCHQSGfnLxWPMjlCeG_6EdN27e33tWojceY_gw52NpcqPEu_rdxWoht8qJqFiRSw=w408-h544-k-no",
+          "kgmid": "/g/11vhvkd1bk"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Filter": [
+      {
+        "json": {
+          "title": "Plumb Honest Inc",
+          "subTitle": null,
+          "description": null,
+          "price": null,
+          "categoryName": "Plumber",
+          "address": "101 Ehrmann St, Pensacola, FL 32507",
+          "neighborhood": "Westerly Heights",
+          "street": "101 Ehrmann St",
+          "city": "Pensacola",
+          "postalCode": "32507",
+          "state": "Florida",
+          "countryCode": "US",
+          "website": "http://www.plumbhonestinc.com/",
+          "phone": "(850) 758-6237",
+          "phoneUnformatted": "+18507586237",
+          "claimThisBusiness": false,
+          "location": {
+            "lat": 30.4085785,
+            "lng": -87.2688169
+          },
+          "locatedIn": null,
+          "floor": null,
+          "plusCode": "CP5J+CF Pensacola, Florida",
+          "menu": null,
+          "servicesLink": null,
+          "totalScore": 4.7,
+          "permanentlyClosed": false,
+          "temporarilyClosed": false,
+          "placeId": "ChIJQ2RRgvLBkIgRAhQKslgTxzg",
+          "categories": [
+            "Plumber",
+            "Drainage service",
+            "Gas installation service"
+          ],
+          "fid": "0x8890c1f282516443:0x38c71358b20a1402",
+          "cid": "4091260058154439682",
+          "reviewsCount": 24,
+          "reviewsDistribution": {
+            "oneStar": 2,
+            "twoStar": 0,
+            "threeStar": 0,
+            "fourStar": 0,
+            "fiveStar": 22
+          },
+          "imagesCount": 6,
+          "imageCategories": [
+            "All",
+            "Inside",
+            "Bathroom",
+            "Pipe",
+            "By owner",
+            "Street View & 360°"
+          ],
+          "scrapedAt": "2026-05-15T21:36:28.768Z",
+          "reserveTableUrl": null,
+          "googleFoodUrl": null,
+          "hotelStars": null,
+          "hotelDescription": null,
+          "checkInDate": null,
+          "checkOutDate": null,
+          "hotelAds": [],
+          "popularTimesLiveText": null,
+          "popularTimesLivePercent": null,
+          "popularTimesHistogram": {},
+          "openingHours": [
+            {
+              "day": "Monday",
+              "hours": "8 AM to 5 PM"
+            },
+            {
+              "day": "Tuesday",
+              "hours": "8 AM to 5 PM"
+            },
+            {
+              "day": "Wednesday",
+              "hours": "8 AM to 5 PM"
+            },
+            {
+              "day": "Thursday",
+              "hours": "8 AM to 5 PM"
+            },
+            {
+              "day": "Friday",
+              "hours": "8 AM to 5 PM"
+            },
+            {
+              "day": "Saturday",
+              "hours": "Closed"
+            },
+            {
+              "day": "Sunday",
+              "hours": "Closed"
+            }
+          ],
+          "peopleAlsoSearch": [
+            {
+              "category": "People also search for",
+              "title": "Pensacola Plumbers",
+              "reviewsCount": 20,
+              "totalScore": 4.4
+            },
+            {
+              "category": "People also search for",
+              "title": "Mc Cluskey Plumbing Co",
+              "reviewsCount": 5,
+              "totalScore": 5
+            },
+            {
+              "category": "People also search for",
+              "title": "Shoreline Plumbing Solutions",
+              "reviewsCount": 68,
+              "totalScore": 5
+            },
+            {
+              "category": "People also search for",
+              "title": "Anytime Plumber",
+              "reviewsCount": 937,
+              "totalScore": 4.8
+            }
+          ],
+          "placesTags": [],
+          "reviewsTags": [
+            {
+              "title": "energy efficiency",
+              "count": 2
+            },
+            {
+              "title": "scheduling",
+              "count": 4
+            },
+            {
+              "title": "drain",
+              "count": 2
+            },
+            {
+              "title": "honesty",
+              "count": 5
+            },
+            {
+              "title": "water heater repair",
+              "count": 3
+            },
+            {
+              "title": "responsiveness",
+              "count": 2
+            },
+            {
+              "title": "punctuality",
+              "count": 4
+            },
+            {
+              "title": "reliability",
+              "count": 2
+            },
+            {
+              "title": "home",
+              "count": 3
+            },
+            {
+              "title": "call",
+              "count": 6
+            }
+          ],
+          "additionalInfo": {
+            "From the business": [
+              {
+                "Identifies as veteran-owned": true
+              }
+            ],
+            "Service options": [
+              {
+                "Online estimates": true
+              }
+            ],
+            "Offerings": [
+              {
+                "Repair services": true
+              }
+            ],
+            "Crowd": [
+              {
+                "LGBTQ+ friendly": true
+              }
+            ],
+            "Payments": [
+              {
+                "Credit cards": true
+              },
+              {
+                "NFC mobile payments": true
+              }
+            ]
+          },
+          "gasPrices": [],
+          "url": "https://www.google.com/maps/search/?api=1&query=Plumb%20Honest%20Inc&query_place_id=ChIJQ2RRgvLBkIgRAhQKslgTxzg",
+          "searchPageUrl": "https://www.google.com/maps/search/plumbar/@30.055705020626895,-87.42880672776323,10z?hl=en",
+          "searchString": "plumbar",
+          "language": "en",
+          "rank": 1,
+          "isAdvertisement": false,
+          "imageUrl": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAF4bt4Q6NQ-4QTipT8-qKb62aJrXmBV0I5QGrHzhQC093jevYaqX9gb4GBcUBgj4bO2QW2aOMd1lJhtJo9ROD-QFaozrC59IuzgQePuLwAqEo--86WmS55TFvlgg3K7W9m0GARJ=w408-h544-k-no",
+          "kgmid": "/g/11f9xblt4l"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "title": "Plumb Pro",
+          "subTitle": null,
+          "description": null,
+          "price": null,
+          "categoryName": "Plumber",
+          "address": "4237 Holden Rd, Lakeland, FL 33811",
+          "neighborhood": null,
+          "street": "4237 Holden Rd",
+          "city": "Lakeland",
+          "postalCode": "33811",
+          "state": "Florida",
+          "countryCode": "US",
+          "website": "https://www.plumbpro-llc.com/",
+          "phone": "(813) 442-5599",
+          "phoneUnformatted": "+18134425599",
+          "claimThisBusiness": false,
+          "location": {
+            "lat": 27.9880144,
+            "lng": -82.0014279
+          },
+          "locatedIn": null,
+          "floor": null,
+          "plusCode": null,
+          "menu": null,
+          "servicesLink": null,
+          "totalScore": 4.8,
+          "permanentlyClosed": false,
+          "temporarilyClosed": false,
+          "placeId": "ChIJ_00pFzI53YgRR25EcxbKlKs",
+          "categories": [
+            "Plumber"
+          ],
+          "fid": "0x88dd393217294dff:0xab94ca1673446e47",
+          "cid": "12363729074810809927",
+          "reviewsCount": 100,
+          "imagesCount": 40,
+          "imageCategories": [],
+          "scrapedAt": "2026-05-15T21:36:35.618Z",
+          "reserveTableUrl": null,
+          "googleFoodUrl": null,
+          "hotelStars": null,
+          "hotelDescription": null,
+          "checkInDate": null,
+          "checkOutDate": null,
+          "hotelAds": [],
+          "popularTimesLiveText": null,
+          "popularTimesLivePercent": null,
+          "popularTimesHistogram": {},
+          "openingHours": [
+            {
+              "day": "Monday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Tuesday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Wednesday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Thursday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Friday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Saturday",
+              "hours": "Closed"
+            },
+            {
+              "day": "Sunday",
+              "hours": "Closed"
+            }
+          ],
+          "peopleAlsoSearch": [],
+          "placesTags": [],
+          "reviewsTags": [],
+          "additionalInfo": {
+            "Offerings": [
+              {
+                "Repair services": true
+              }
+            ],
+            "Payments": [
+              {
+                "Credit cards": true
+              }
+            ]
+          },
+          "gasPrices": [],
+          "url": "https://www.google.com/maps/search/?api=1&query=Plumb%20Pro&query_place_id=ChIJ_00pFzI53YgRR25EcxbKlKs",
+          "searchPageUrl": "https://www.google.com/maps/search/plumbar/@28.170187284125383,-82.25216925953006,10z?hl=en",
+          "searchString": "plumbar",
+          "language": "en",
+          "rank": 1,
+          "isAdvertisement": false,
+          "imageUrl": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAFBNyEGhiPEscsVcaSuPNsaLbC-oL7UJFsaoDkjR0HfWtMuBu9rA0e6fkN7Yx-17aIr9x55lr0Q9sGB4cjtnFVFvRyMWR0rbW5rmpLOYdcbxPwrn4Ri7Vzj245AD-c9gaEbOoCfS4YdeaeK=w408-h306-k-no",
+          "kgmid": "/g/11ydwy32m4"
+        },
+        "pairedItem": {
+          "item": 2
+        }
+      },
+      {
+        "json": {
+          "title": "The Plumbusters",
+          "subTitle": null,
+          "description": null,
+          "price": null,
+          "categoryName": "Plumber",
+          "address": "7343 Pop Dr, Wesley Chapel, FL 33545",
+          "neighborhood": "Wesley Chapel South",
+          "street": "7343 Pop Dr",
+          "city": "Wesley Chapel",
+          "postalCode": "33545",
+          "state": "Florida",
+          "countryCode": "US",
+          "website": "https://www.theplumbusters.com/",
+          "phone": "(813) 360-8439",
+          "phoneUnformatted": "+18133608439",
+          "claimThisBusiness": false,
+          "location": {
+            "lat": 28.2645047,
+            "lng": -82.3116701
+          },
+          "locatedIn": null,
+          "floor": null,
+          "plusCode": null,
+          "menu": null,
+          "servicesLink": null,
+          "totalScore": 5,
+          "permanentlyClosed": false,
+          "temporarilyClosed": false,
+          "placeId": "ChIJV82_fwrxom0RsDobXZTAYkg",
+          "categories": [
+            "Plumber"
+          ],
+          "fid": "0x6da2f10a7fbfcd57:0x4862c0945d1b3ab0",
+          "cid": "5215943061898214064",
+          "reviewsCount": 66,
+          "imagesCount": 36,
+          "imageCategories": [],
+          "scrapedAt": "2026-05-15T21:36:35.618Z",
+          "reserveTableUrl": null,
+          "googleFoodUrl": null,
+          "hotelStars": null,
+          "hotelDescription": null,
+          "checkInDate": null,
+          "checkOutDate": null,
+          "hotelAds": [],
+          "popularTimesLiveText": null,
+          "popularTimesLivePercent": null,
+          "popularTimesHistogram": {},
+          "openingHours": [
+            {
+              "day": "Monday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Tuesday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Wednesday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Thursday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Friday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Saturday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Sunday",
+              "hours": "Open 24 hours"
+            }
+          ],
+          "peopleAlsoSearch": [],
+          "placesTags": [],
+          "reviewsTags": [],
+          "additionalInfo": {
+            "Offerings": [
+              {
+                "Repair services": true
+              }
+            ],
+            "Payments": [
+              {
+                "Credit cards": true
+              }
+            ]
+          },
+          "gasPrices": [],
+          "url": "https://www.google.com/maps/search/?api=1&query=The%20Plumbusters&query_place_id=ChIJV82_fwrxom0RsDobXZTAYkg",
+          "searchPageUrl": "https://www.google.com/maps/search/plumbar/@28.170187284125383,-82.25216925953006,10z?hl=en",
+          "searchString": "plumbar",
+          "language": "en",
+          "rank": 2,
+          "isAdvertisement": false,
+          "imageUrl": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAGYXAH-3LIkU5yE9L4FegsFp8ODM_RH-ENbypxo0HuMEg2j5PrjnC2MbnfAyDB_ettHSk4_NZqUD_nle90czrdmIGPW0YaP3-i621yTDHLRojXaXoXL1sa0d1Xel4dkvF_RInZxSw=w408-h544-k-no",
+          "kgmid": "/g/11vl7nyvhw"
+        },
+        "pairedItem": {
+          "item": 3
+        }
+      },
+      {
+        "json": {
+          "title": "Plumb Better",
+          "subTitle": null,
+          "description": null,
+          "price": null,
+          "categoryName": "Plumber",
+          "address": "314 W 8th St, Panama City, FL 32401",
+          "neighborhood": "Gulf Coast Development",
+          "street": "314 W 8th St",
+          "city": "Panama City",
+          "postalCode": "32401",
+          "state": "Florida",
+          "countryCode": "US",
+          "website": "http://www.plumbbetter.com/",
+          "phone": "(850) 914-3036",
+          "phoneUnformatted": "+18509143036",
+          "claimThisBusiness": false,
+          "location": {
+            "lat": 30.1626762,
+            "lng": -85.6646773
+          },
+          "locatedIn": null,
+          "floor": null,
+          "plusCode": "587P+34 Panama City, Florida",
+          "menu": null,
+          "servicesLink": null,
+          "totalScore": 4,
+          "permanentlyClosed": false,
+          "temporarilyClosed": false,
+          "placeId": "ChIJz6bFAkKBk4gRRmHd_hXfOfE",
+          "categories": [
+            "Plumber"
+          ],
+          "fid": "0x8893814202c5a6cf:0xf139df15fedd6146",
+          "cid": "17382169522376368454",
+          "reviewsCount": 66,
+          "reviewsDistribution": {
+            "oneStar": 12,
+            "twoStar": 5,
+            "threeStar": 0,
+            "fourStar": 2,
+            "fiveStar": 47
+          },
+          "imagesCount": 1,
+          "imageCategories": [
+            "All",
+            "Street View & 360°"
+          ],
+          "scrapedAt": "2026-05-15T21:36:39.907Z",
+          "reserveTableUrl": null,
+          "googleFoodUrl": null,
+          "hotelStars": null,
+          "hotelDescription": null,
+          "checkInDate": null,
+          "checkOutDate": null,
+          "hotelAds": [],
+          "popularTimesLiveText": null,
+          "popularTimesLivePercent": null,
+          "popularTimesHistogram": {},
+          "openingHours": [
+            {
+              "day": "Monday",
+              "hours": "7 AM to 5 PM"
+            },
+            {
+              "day": "Tuesday",
+              "hours": "7 AM to 5 PM"
+            },
+            {
+              "day": "Wednesday",
+              "hours": "7 AM to 5 PM"
+            },
+            {
+              "day": "Thursday",
+              "hours": "7 AM to 5 PM"
+            },
+            {
+              "day": "Friday",
+              "hours": "7 AM to 5 PM"
+            },
+            {
+              "day": "Saturday",
+              "hours": "7 AM to 5 PM"
+            },
+            {
+              "day": "Sunday",
+              "hours": "Closed"
+            }
+          ],
+          "peopleAlsoSearch": [
+            {
+              "category": "People also search for",
+              "title": "Muth & Sons Plumbing Inc",
+              "reviewsCount": 34,
+              "totalScore": 4.3
+            },
+            {
+              "category": "People also search for",
+              "title": "Plumbing Services",
+              "reviewsCount": 35,
+              "totalScore": 4.3
+            },
+            {
+              "category": "People also search for",
+              "title": "Corbitt Moseley's Plumbing & Drain",
+              "reviewsCount": 71,
+              "totalScore": 4.1
+            },
+            {
+              "category": "People also search for",
+              "title": "Royal Flush Plumbing Services",
+              "reviewsCount": 8,
+              "totalScore": 4.5
+            },
+            {
+              "category": "People also search for",
+              "title": "Mr. Rooter Plumbing of Panama City",
+              "reviewsCount": 603,
+              "totalScore": 4.8
+            }
+          ],
+          "placesTags": [],
+          "reviewsTags": [
+            {
+              "title": "cost",
+              "count": 12
+            },
+            {
+              "title": "reasonable bill",
+              "count": 2
+            },
+            {
+              "title": "professional work",
+              "count": 5
+            },
+            {
+              "title": "politeness",
+              "count": 2
+            },
+            {
+              "title": "reliable",
+              "count": 2
+            },
+            {
+              "title": "water heater repair",
+              "count": 5
+            },
+            {
+              "title": "punctuality",
+              "count": 3
+            },
+            {
+              "title": "honesty",
+              "count": 3
+            },
+            {
+              "title": "technician",
+              "count": 5
+            },
+            {
+              "title": "problem solving",
+              "count": 2
+            }
+          ],
+          "additionalInfo": {
+            "From the business": [
+              {
+                "Identifies as veteran-owned": true
+              }
+            ],
+            "Service options": [
+              {
+                "Onsite services": true
+              },
+              {
+                "Online estimates": false
+              }
+            ],
+            "Offerings": [
+              {
+                "Repair services": true
+              }
+            ],
+            "Payments": [
+              {
+                "Credit cards": true
+              },
+              {
+                "Credit cards": true
+              }
+            ]
+          },
+          "gasPrices": [],
+          "url": "https://www.google.com/maps/search/?api=1&query=Plumb%20Better&query_place_id=ChIJz6bFAkKBk4gRRmHd_hXfOfE",
+          "searchPageUrl": "https://www.google.com/maps/search/plumbar/@30.055705020626895,-85.35815174046996,10z?hl=en",
+          "searchString": "plumbar",
+          "language": "en",
+          "rank": 1,
+          "isAdvertisement": false,
+          "imageUrl": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=VCnVLiDg2UrJoWV9Iia27Q&cb_client=search.gws-prod.gps&w=408&h=240&yaw=353.1322&pitch=0&thumbfov=100",
+          "kgmid": "/g/1tkb5ws9"
+        },
+        "pairedItem": {
+          "item": 5
+        }
+      },
+      {
+        "json": {
+          "title": "Plumb Pro, LLC",
+          "subTitle": null,
+          "description": null,
+          "price": null,
+          "categoryName": "Plumber",
+          "address": "4295 Church St #1029, Sanford, FL 32771",
+          "neighborhood": null,
+          "street": "4295 Church St #1029",
+          "city": "Sanford",
+          "postalCode": "32771",
+          "state": "Florida",
+          "countryCode": "US",
+          "website": "https://www.plumbpro-llc.com/",
+          "phone": "(813) 442-5599",
+          "phoneUnformatted": "+18134425599",
+          "claimThisBusiness": false,
+          "location": {
+            "lat": 28.8221338,
+            "lng": -81.3266762
+          },
+          "locatedIn": null,
+          "floor": null,
+          "plusCode": null,
+          "menu": null,
+          "servicesLink": null,
+          "totalScore": 4,
+          "permanentlyClosed": false,
+          "temporarilyClosed": false,
+          "placeId": "ChIJD3lnDuzjPaARLaNjUyTcUHE",
+          "categories": [
+            "Plumber"
+          ],
+          "fid": "0xa03de3ec0e67790f:0x7150dc245363a32d",
+          "cid": "8165268172998681389",
+          "reviewsCount": 4,
+          "imagesCount": 45,
+          "imageCategories": [],
+          "scrapedAt": "2026-05-15T21:36:43.161Z",
+          "reserveTableUrl": null,
+          "googleFoodUrl": null,
+          "hotelStars": null,
+          "hotelDescription": null,
+          "checkInDate": null,
+          "checkOutDate": null,
+          "hotelAds": [],
+          "popularTimesLiveText": null,
+          "popularTimesLivePercent": null,
+          "popularTimesHistogram": {},
+          "openingHours": [
+            {
+              "day": "Monday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Tuesday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Wednesday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Thursday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Friday",
+              "hours": "8 AM to 9 PM"
+            },
+            {
+              "day": "Saturday",
+              "hours": "Closed"
+            },
+            {
+              "day": "Sunday",
+              "hours": "Closed"
+            }
+          ],
+          "peopleAlsoSearch": [],
+          "placesTags": [],
+          "reviewsTags": [],
+          "additionalInfo": {
+            "Service options": [
+              {
+                "Onsite services": true
+              },
+              {
+                "Online estimates": false
+              },
+              {
+                "English": true
+              }
+            ],
+            "Offerings": [
+              {
+                "Repair services": true
+              }
+            ],
+            "Payments": [
+              {
+                "Credit cards": true
+              }
+            ]
+          },
+          "gasPrices": [],
+          "url": "https://www.google.com/maps/search/?api=1&query=Plumb%20Pro%2C%20LLC&query_place_id=ChIJD3lnDuzjPaARLaNjUyTcUHE",
+          "searchPageUrl": "https://www.google.com/maps/search/plumbar/@29.11294615237614,-81.21684176588343,10z?hl=en",
+          "searchString": "plumbar",
+          "language": "en",
+          "rank": 1,
+          "isAdvertisement": false,
+          "imageUrl": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAHqLQ9eRkVKOIHc_UwFBNdJLR_0EcV8i0RqzNx5SHUzEhZ-H1DcQlNOGVi1-7o3qKD8yCpqGwsUW77S-yP9VeUJFl5CDW8IOQ7IRgKQekyspTxhV80R9OIHbx9euleTnnefrLgRsNx_AoiF=w408-h544-k-no",
+          "kgmid": "/g/11x8gnw3qh"
+        },
+        "pairedItem": {
+          "item": 6
+        }
+      },
+      {
+        "json": {
+          "title": "Plumbing Masters USA",
+          "subTitle": null,
+          "description": null,
+          "price": null,
+          "categoryName": "Plumber",
+          "address": "1723 NW 78th Way, Pembroke Pines, FL 33024",
+          "neighborhood": null,
+          "street": "1723 NW 78th Way",
+          "city": "Pembroke Pines",
+          "postalCode": "33024",
+          "state": "Florida",
+          "countryCode": "US",
+          "website": "https://plumbingmastersusa.com/",
+          "phone": "(786) 780-4010",
+          "phoneUnformatted": "+17867804010",
+          "claimThisBusiness": false,
+          "location": {
+            "lat": 26.0262372,
+            "lng": -80.2451905
+          },
+          "locatedIn": null,
+          "floor": null,
+          "plusCode": null,
+          "menu": null,
+          "servicesLink": null,
+          "totalScore": 4.7,
+          "permanentlyClosed": false,
+          "temporarilyClosed": false,
+          "placeId": "ChIJV7OCsnI-VY8RN-Nd0XU_q4U",
+          "categories": [
+            "Plumber"
+          ],
+          "fid": "0x8f553e72b282b357:0x85ab3f75d15de337",
+          "cid": "9631862003318252343",
+          "reviewsCount": 17,
+          "imagesCount": 12,
+          "imageCategories": [],
+          "scrapedAt": "2026-05-15T21:36:43.702Z",
+          "reserveTableUrl": null,
+          "googleFoodUrl": null,
+          "hotelStars": null,
+          "hotelDescription": null,
+          "checkInDate": null,
+          "checkOutDate": null,
+          "hotelAds": [],
+          "popularTimesLiveText": null,
+          "popularTimesLivePercent": null,
+          "popularTimesHistogram": {},
+          "openingHours": [
+            {
+              "day": "Monday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Tuesday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Wednesday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Thursday",
+              "hours": "Open 24 hours"
+            },
+            {
+              "day": "Friday",
+              "hours": "6 AM to 4 PM"
+            },
+            {
+              "day": "Saturday",
+              "hours": "Closed"
+            },
+            {
+              "day": "Sunday",
+              "hours": "Open 24 hours"
+            }
+          ],
+          "peopleAlsoSearch": [],
+          "placesTags": [],
+          "reviewsTags": [],
+          "additionalInfo": {
+            "Service options": [
+              {
+                "Online estimates": true
+              },
+              {
+                "American Sign Language": true
+              }
+            ],
+            "Offerings": [
+              {
+                "Repair services": true
+              }
+            ],
+            "Payments": [
+              {
+                "Credit cards": true
+              },
+              {
+                "NFC mobile payments": true
+              },
+              {
+                "Credit cards": true
+              }
+            ]
+          },
+          "gasPrices": [],
+          "url": "https://www.google.com/maps/search/?api=1&query=Plumbing%20Masters%20USA&query_place_id=ChIJV7OCsnI-VY8RN-Nd0XU_q4U",
+          "searchPageUrl": "https://www.google.com/maps/search/plumbar/@26.28466954762387,-80.1815142722368,10z?hl=en",
+          "searchString": "plumbar",
+          "language": "en",
+          "rank": 1,
+          "isAdvertisement": false,
+          "imageUrl": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAHWFn5JdIJuXqB8KncA_77nHoCY85qiBS5JjA0IDbCmEqYJ8VLiALQuWfh7PmtOazfO8iKDAJBCHQSGfnLxWPMjlCeG_6EdN27e33tWojceY_gw52NpcqPEu_rdxWoht8qJqFiRSw=w408-h544-k-no",
+          "kgmid": "/g/11vhvkd1bk"
+        },
+        "pairedItem": {
+          "item": 9
+        }
+      }
+    ],
+    "Information Extractor": [
+      {
+        "json": {
+          "output": {
+            "Email Address": "info@plumbhonestinc.com"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "output": {
+            "Email Address": "info@plumbpro-llc.com"
+          }
+        },
+        "pairedItem": {
+          "item": 1
+        }
+      },
+      {
+        "json": {
+          "output": {
+            "Email Address": "info@theplumbusters.com"
+          }
+        },
+        "pairedItem": {
+          "item": 2
+        }
+      },
+      {
+        "json": {
+          "output": {
+            "Email Address": "info@plumbbetter.com"
+          }
+        },
+        "pairedItem": {
+          "item": 3
+        }
+      },
+      {
+        "json": {
+          "output": {
+            "Email Address": "info@plumbpro-llc.com"
+          }
+        },
+        "pairedItem": {
+          "item": 4
+        }
+      },
+      {
+        "json": {
+          "output": {
+            "Email Address": "info@plumbingmastersusa.com"
+          }
+        },
+        "pairedItem": {
+          "item": 5
+        }
+      }
+    ],
+    "Append row in sheet": [
+      {
+        "json": {
+          "Email ": "info@plumbhonestinc.com",
+          "Company Name ": "Plumb Honest Inc",
+          "Catogary ": "Plumber",
+          "Website ": "http://www.plumbhonestinc.com/",
+          "Address ": "101 Ehrmann St, Pensacola, FL 32507",
+          "Phone Number ": "(850) 758-6237"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "Email ": "info@plumbpro-llc.com",
+          "Company Name ": "Plumb Pro",
+          "Catogary ": "Plumber",
+          "Website ": "https://www.plumbpro-llc.com/",
+          "Address ": "4237 Holden Rd, Lakeland, FL 33811",
+          "Phone Number ": "(813) 442-5599"
+        },
+        "pairedItem": {
+          "item": 1
+        }
+      },
+      {
+        "json": {
+          "Email ": "info@theplumbusters.com",
+          "Company Name ": "The Plumbusters",
+          "Catogary ": "Plumber",
+          "Website ": "https://www.theplumbusters.com/",
+          "Address ": "7343 Pop Dr, Wesley Chapel, FL 33545",
+          "Phone Number ": "(813) 360-8439"
+        },
+        "pairedItem": {
+          "item": 2
+        }
+      },
+      {
+        "json": {
+          "Email ": "info@plumbbetter.com",
+          "Company Name ": "Plumb Better",
+          "Catogary ": "Plumber",
+          "Website ": "http://www.plumbbetter.com/",
+          "Address ": "314 W 8th St, Panama City, FL 32401",
+          "Phone Number ": "(850) 914-3036"
+        },
+        "pairedItem": {
+          "item": 3
+        }
+      },
+      {
+        "json": {
+          "Email ": "info@plumbpro-llc.com",
+          "Company Name ": "Plumb Pro, LLC",
+          "Catogary ": "Plumber",
+          "Website ": "https://www.plumbpro-llc.com/",
+          "Address ": "4295 Church St #1029, Sanford, FL 32771",
+          "Phone Number ": "(813) 442-5599"
+        },
+        "pairedItem": {
+          "item": 4
+        }
+      },
+      {
+        "json": {
+          "Email ": "info@plumbingmastersusa.com",
+          "Company Name ": "Plumbing Masters USA",
+          "Catogary ": "Plumber",
+          "Website ": "https://plumbingmastersusa.com/",
+          "Address ": "1723 NW 78th Way, Pembroke Pines, FL 33024",
+          "Phone Number ": "(786) 780-4010"
+        },
+        "pairedItem": {
+          "item": 5
+        }
+      }
+    ]
+  },
+  "connections": {
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d6c9fa09-4e1c-4407-814e-b07a28e8057b",
+  "meta": {
+    "templateId": "7423",
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5f00bba974abf03cb5183d4d65f8a9645a781b04770df6a7d08284fca87d50b3"
+  },
+  "id": "bsfTfgPlpWpQJepl",
+  "tags": []
+}
